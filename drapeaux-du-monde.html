@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>Drapeaux du monde</title>
+<style>
+:root{--bg:#101827;--panel:#1b293b;--panel2:#24354a;--ink:#f7f9fc;--muted:#aebbd0;--green:#25b879;--red:#e45d61;--gold:#f2c45b;--line:#35465d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#101827,#17263a);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{border:0;border-radius:14px;padding:13px 18px;font-weight:800;cursor:pointer;color:#101827;background:#e9eef6}button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:900px;margin:auto;padding:18px 16px 34px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:900;letter-spacing:.04em;font-size:clamp(18px,4vw,27px)}.pill{background:#24354a;color:var(--muted);padding:7px 12px;border-radius:99px;font-size:13px}
+.panel{background:rgba(27,41,59,.96);border:1px solid var(--line);border-radius:22px;padding:clamp(17px,4vw,28px);box-shadow:0 12px 35px #0003}
+h1,h2,p{margin-top:0}h1{font-size:clamp(25px,5vw,38px);margin-bottom:8px}h2{font-size:21px}.muted{color:var(--muted)}.center{text-align:center}.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{display:flex;flex-direction:column;gap:7px;margin:12px 0}.field label{font-weight:750;color:#dce5f2}.field input,.field select{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#111d2c;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:#72b9ff}
+.primary{background:var(--green);color:#062719}.secondary{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}.warn{background:var(--gold);color:#332506}.danger{background:var(--red);color:white}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.actions button{flex:1;min-width:130px}
+.scorebar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:15px}.score{background:#111d2c;border:1px solid var(--line);border-radius:15px;padding:11px 13px}.score strong{display:block;font-size:23px}.score small{color:var(--muted)}
+.flagbox{display:flex;align-items:center;justify-content:center;min-height:190px;margin:14px 0;background:#f7f8fb;border-radius:18px;color:#172033;font-size:clamp(100px,24vw,170px);line-height:1.15;box-shadow:inset 0 0 0 1px #dce2eb}
+.prompt{font-size:clamp(17px,3vw,21px);font-weight:800}.step{color:var(--gold);font-size:13px;font-weight:900;letter-spacing:.09em;text-transform:uppercase}
+.note{background:#111d2c;border:1px solid var(--line);border-radius:13px;padding:12px 14px;color:var(--muted);line-height:1.45}
+.reveal{font-size:clamp(25px,5vw,34px);font-weight:900;color:#8ce4b9;margin:8px 0}
+.capital{font-size:clamp(22px,4vw,30px);font-weight:900;color:var(--gold)}
+.feedback{padding:12px;border-radius:12px;margin-top:12px;font-weight:800}.good{background:#123d30;color:#a8f0ce}.bad{background:#48272d;color:#ffc1c4}
+.small{font-size:13px}.footer{text-align:center;color:#8392a8;font-size:12px;margin-top:16px}
+@media(max-width:600px){.wrap{padding:12px}.grid{grid-template-columns:1fr}.flagbox{min-height:155px}.actions button{min-width:100%}.top{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div class="brand">🌍 DRAPEAUX DU MONDE</div><div class="pill" id="progressPill">Prêt à jouer</div></header>
+ <section class="panel" id="setup">
+  <div class="step">Bienvenue</div><h1>Fais le tour du monde !</h1>
+  <p class="muted">Reconnais les drapeaux, retrouve les pays et marque un deuxième point avec leur capitale.</p>
+  <div class="field"><label>Nombre de joueurs</label><select id="mode"><option value="1">1 joueur</option><option value="2">2 joueurs</option></select></div>
+  <div class="grid">
+   <div class="field"><label for="name1">Joueur 1</label><input id="name1" maxlength="18" value="Joueur 1"></div>
+   <div class="field" id="name2Wrap"><label for="name2">Joueur 2</label><input id="name2" maxlength="18" value="Joueur 2"></div>
+  </div>
+  <div class="field"><label for="rounds">Nombre de drapeaux</label><select id="rounds"><option value="10">10 drapeaux</option><option value="20">20 drapeaux</option><option value="50">50 drapeaux</option><option value="195">Les 195 pays</option></select></div>
+  <div class="note small">Les réponses se donnent à voix haute, mais inscris les propositions des joueurs avant de vérifier : cela permet à l'application d'attribuer les points correctement. Aucun pays n'est révélé avant le bouton « Vérifier ».</div>
+  <div class="actions"><button class="primary" id="startBtn">COMMENCER</button></div>
+ </section>
+
+ <section class="hidden" id="game">
+  <div class="scorebar" id="scores"></div>
+  <div class="panel center">
+   <div class="step" id="roundLabel">DRAPEAU 1</div>
+   <p class="prompt">À quel pays appartient ce drapeau ?</p>
+   <div class="flagbox" id="flag" aria-label="Drapeau à reconnaître">🇯🇵</div>
+   <div class="grid" id="countryInputs">
+    <div class="field"><label id="guess1Label">Proposition du joueur 1</label><input id="guess1" autocomplete="off" placeholder="Pays annoncé par le joueur 1"></div>
+    <div class="field" id="guess2Wrap"><label id="guess2Label">Proposition du joueur 2</label><input id="guess2" autocomplete="off" placeholder="Contestation / autre pays"></div>
+   </div>
+   <div class="note small" id="beforeRevealNote">À deux : le joueur 2 doit annoncer sa contestation et sa proposition avant de vérifier. Si le joueur 1 a raison, le joueur 2 ne peut pas lui prendre le point.</div>
+   <div class="actions"><button class="primary" id="checkBtn">VÉRIFIER</button><button class="secondary" id="passBtn">PASSER</button></div>
+   <div class="hidden" id="countryResult">
+    <div class="step">Réponse</div><div class="reveal" id="countryName"></div>
+    <div id="countryFeedback" class="feedback"></div>
+    <div class="field" id="capitalField"><label id="capitalPrompt">Quelle est la capitale ?</label><input id="capitalGuess" autocomplete="off" placeholder="Nom de la capitale"></div>
+    <div class="actions"><button class="warn" id="capitalCheckBtn">VALIDER LA CAPITALE</button><button class="secondary hidden" id="nextBtn">DRAPEAU SUIVANT</button></div>
+    <div class="hidden" id="capitalResult"></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="panel hidden" id="finish">
+  <div class="step">Fin de partie</div><h1>🏆 Résultats</h1><div id="finalScores"></div>
+  <p class="muted" id="finishMessage"></p><div class="actions"><button class="primary" id="againBtn">REJOUER</button><button class="secondary" id="homeBtn">ACCUEIL</button></div>
+ </section>
+ <div class="footer">Drapeaux du monde · Jeu familial · Fonctionne sans connexion après ouverture</div>
+</div>
+<script>
+const countries = [
+["🇦🇫","Afghanistan","Kaboul"],["🇿🇦","Afrique du Sud","Pretoria"],["🇦🇱","Albanie","Tirana"],["🇩🇿","Algérie","Alger"],["🇩🇪","Allemagne","Berlin"],["🇦🇩","Andorre","Andorre-la-Vieille"],["🇦🇴","Angola","Luanda"],["🇦🇬","Antigua-et-Barbuda","Saint John's"],["🇸🇦","Arabie saoudite","Riyad"],["🇦🇷","Argentine","Buenos Aires"],["🇦🇲","Arménie","Erevan"],["🇦🇺","Australie","Canberra"],["🇦🇹","Autriche","Vienne"],["🇦🇿","Azerbaïdjan","Bakou"],
+["🇧🇸","Bahamas","Nassau"],["🇧🇭","Bahreïn","Manama"],["🇧🇩","Bangladesh","Dacca"],["🇧🇧","Barbade","Bridgetown"],["🇧🇪","Belgique","Bruxelles"],["🇧🇿","Belize","Belmopan"],["🇧🇯","Bénin","Porto-Novo"],["🇧🇹","Bhoutan","Thimphou"],["🇧🇾","Biélorussie","Minsk"],["🇲🇲","Birmanie (Myanmar)","Naypyidaw"],["🇧🇴","Bolivie","Sucre"],["🇧🇦","Bosnie-Herzégovine","Sarajevo"],["🇧🇼","Botswana","Gaborone"],["🇧🇷","Brésil","Brasília"],["🇧🇳","Brunei","Bandar Seri Begawan"],["🇧🇬","Bulgarie","Sofia"],["🇧🇫","Burkina Faso","Ouagadougou"],["🇧🇮","Burundi","Gitega"],
+["🇰🇭","Cambodge","Phnom Penh"],["🇨🇲","Cameroun","Yaoundé"],["🇨🇦","Canada","Ottawa"],["🇨🇻","Cap-Vert","Praia"],["🇨🇱","Chili","Santiago"],["🇨🇳","Chine","Pékin"],["🇨🇾","Chypre","Nicosie"],["🇨🇴","Colombie","Bogota"],["🇰🇲","Comores","Moroni"],["🇨🇬","Congo","Brazzaville"],["🇰🇵","Corée du Nord","Pyongyang"],["🇰🇷","Corée du Sud","Séoul"],["🇨🇷","Costa Rica","San José"],["🇨🇮","Côte d’Ivoire","Yamoussoukro"],["🇭🇷","Croatie","Zagreb"],["🇨🇺","Cuba","La Havane"],
+["🇩🇰","Danemark","Copenhague"],["🇩🇯","Djibouti","Djibouti"],["🇩🇲","Dominique","Roseau"],
+["🇪🇬","Égypte","Le Caire"],["🇦🇪","Émirats arabes unis","Abou Dabi"],["🇪🇨","Équateur","Quito"],["🇪🇷","Érythrée","Asmara"],["🇪🇸","Espagne","Madrid"],["🇪🇪","Estonie","Tallinn"],["🇸🇿","Eswatini","Mbabane"],["🇺🇸","États-Unis","Washington"],["🇪🇹","Éthiopie","Addis-Abeba"],
+["🇫🇯","Fidji","Suva"],["🇫🇮","Finlande","Helsinki"],["🇫🇷","France","Paris"],
+["🇬🇦","Gabon","Libreville"],["🇬🇲","Gambie","Banjul"],["🇬🇪","Géorgie","Tbilissi"],["🇬🇭","Ghana","Accra"],["🇬🇷","Grèce","Athènes"],["🇬🇩","Grenade","Saint George's"],["🇬🇹","Guatemala","Guatemala"],["🇬🇳","Guinée","Conakry"],["🇬🇼","Guinée-Bissau","Bissau"],["🇬🇶","Guinée équatoriale","Malabo"],["🇬🇾","Guyana","Georgetown"],
+["🇭🇹","Haïti","Port-au-Prince"],["🇭🇳","Honduras","Tegucigalpa"],["🇭🇺","Hongrie","Budapest"],
+["🇮🇳","Inde","New Delhi"],["🇮🇩","Indonésie","Jakarta"],["🇮🇶","Irak","Bagdad"],["🇮🇷","Iran","Téhéran"],["🇮🇪","Irlande","Dublin"],["🇮🇸","Islande","Reykjavik"],["🇮🇱","Israël","Jérusalem"],["🇮🇹","Italie","Rome"],
+["🇯🇲","Jamaïque","Kingston"],["🇯🇵","Japon","Tokyo"],["🇯🇴","Jordanie","Amman"],
+["🇰🇿","Kazakhstan","Astana"],["🇰🇪","Kenya","Nairobi"],["🇰🇬","Kirghizistan","Bichkek"],["🇰🇮","Kiribati","Tarawa-Sud"],["🇰🇼","Koweït","Koweït"],
+["🇱🇦","Laos","Vientiane"],["🇱🇸","Lesotho","Maseru"],["🇱🇻","Lettonie","Riga"],["🇱🇧","Liban","Beyrouth"],["🇱🇷","Liberia","Monrovia"],["🇱🇾","Libye","Tripoli"],["🇱🇮","Liechtenstein","Vaduz"],["🇱🇹","Lituanie","Vilnius"],["🇱🇺","Luxembourg","Luxembourg"],
+["🇲🇰","Macédoine du Nord","Skopje"],["🇲🇬","Madagascar","Antananarivo"],["🇲🇾","Malaisie","Kuala Lumpur"],["🇲🇼","Malawi","Lilongwe"],["🇲🇻","Maldives","Malé"],["🇲🇱","Mali","Bamako"],["🇲🇹","Malte","La Valette"],["🇲🇦","Maroc","Rabat"],["🇲🇭","Îles Marshall","Majuro"],["🇲🇺","Maurice","Port-Louis"],["🇲🇷","Mauritanie","Nouakchott"],["🇲🇽","Mexique","Mexico"],["🇫🇲","Micronésie","Palikir"],["🇲🇩","Moldavie","Chișinău"],["🇲🇨","Monaco","Monaco"],["🇲🇳","Mongolie","Oulan-Bator"],["🇲🇪","Monténégro","Podgorica"],["🇲🇿","Mozambique","Maputo"],
+["🇳🇦","Namibie","Windhoek"],["🇳🇷","Nauru","Yaren"],["🇳🇵","Népal","Katmandou"],["🇳🇮","Nicaragua","Managua"],["🇳🇪","Niger","Niamey"],["🇳🇬","Nigeria","Abuja"],["🇳🇴","Norvège","Oslo"],["🇳🇿","Nouvelle-Zélande","Wellington"],
+["🇴🇲","Oman","Mascate"],["🇺🇬","Ouganda","Kampala"],["🇺🇿","Ouzbékistan","Tachkent"],
+["🇵🇰","Pakistan","Islamabad"],["🇵🇼","Palaos","Ngerulmud"],["🇵🇸","Palestine","Jérusalem-Est"],["🇵🇦","Panama","Panama"],["🇵🇬","Papouasie-Nouvelle-Guinée","Port Moresby"],["🇵🇾","Paraguay","Asunción"],["🇳🇱","Pays-Bas","Amsterdam"],["🇵🇪","Pérou","Lima"],["🇵🇭","Philippines","Manille"],["🇵🇱","Pologne","Varsovie"],["🇵🇹","Portugal","Lisbonne"],
+["🇶🇦","Qatar","Doha"],
+["🇨🇫","République centrafricaine","Bangui"],["🇨🇩","République démocratique du Congo","Kinshasa"],["🇩🇴","République dominicaine","Saint-Domingue"],["🇨🇿","Tchéquie","Prague"],["🇷🇴","Roumanie","Bucarest"],["🇬🇧","Royaume-Uni","Londres"],["🇷🇺","Russie","Moscou"],["🇷🇼","Rwanda","Kigali"],
+["🇰🇳","Saint-Christophe-et-Niévès","Basseterre"],["🇸🇲","Saint-Marin","Saint-Marin"],["🇻🇨","Saint-Vincent-et-les-Grenadines","Kingstown"],["🇱🇨","Sainte-Lucie","Castries"],["🇸🇧","Îles Salomon","Honiara"],["🇸🇻","Salvador","San Salvador"],["🇼🇸","Samoa","Apia"],["🇸🇹","Sao Tomé-et-Principe","São Tomé"],["🇸🇳","Sénégal","Dakar"],["🇷🇸","Serbie","Belgrade"],["🇸🇨","Seychelles","Victoria"],["🇸🇱","Sierra Leone","Freetown"],["🇸🇬","Singapour","Singapour"],["🇸🇰","Slovaquie","Bratislava"],["🇸🇮","Slovénie","Ljubljana"],["🇸🇴","Somalie","Mogadiscio"],["🇸🇩","Soudan","Khartoum"],["🇸🇸","Soudan du Sud","Djouba"],["🇱🇰","Sri Lanka","Sri Jayawardenepura Kotte"],["🇸🇪","Suède","Stockholm"],["🇨🇭","Suisse","Berne"],["🇸🇷","Suriname","Paramaribo"],["🇸🇾","Syrie","Damas"],
+["🇹🇯","Tadjikistan","Douchanbé"],["🇹🇿","Tanzanie","Dodoma"],["🇹🇩","Tchad","N'Djamena"],["🇹🇭","Thaïlande","Bangkok"],["🇹🇱","Timor oriental","Dili"],["🇹🇬","Togo","Lomé"],["🇹🇴","Tonga","Nuku'alofa"],["🇹🇹","Trinité-et-Tobago","Port-d'Espagne"],["🇹🇳","Tunisie","Tunis"],["🇹🇲","Turkménistan","Achgabat"],["🇹🇷","Turquie","Ankara"],["🇹🇻","Tuvalu","Funafuti"],
+["🇺🇦","Ukraine","Kyiv"],["🇺🇾","Uruguay","Montevideo"],
+["🇻🇺","Vanuatu","Port-Vila"],["🇻🇦","Vatican","Cité du Vatican"],["🇻🇪","Venezuela","Caracas"],["🇻🇳","Viêt Nam","Hanoï"],
+["🇾🇪","Yémen","Sanaa"],["🇿🇲","Zambie","Lusaka"],["🇿🇼","Zimbabwe","Harare"]
+];
+const $=id=>document.getElementById(id);
+let players=[],scores=[],deck=[],round=0,current=null,mode=1,roundLimit=10,pointWinner=-1,capitalDone=false;
+function norm(s){return (s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[’']/g," ").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim()}
+function matches(a,b){const x=norm(a),y=norm(b);return !!x&&x===y}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function showScores(){ $("scores").innerHTML=players.map((n,i)=>`<div class="score"><small>${escapeHtml(n)}</small><strong>${scores[i]} pts</strong></div>`).join("")}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("mode").addEventListener("change",()=>{$("name2Wrap").classList.toggle("hidden",$("mode").value==="1")});
+$("startBtn").onclick=()=>{
+ mode=+$("mode").value;players=[$("name1").value.trim()||"Joueur 1"];if(mode===2)players.push($("name2").value.trim()||"Joueur 2");
+ scores=players.map(()=>0);round=0;roundLimit=+$("rounds").value;deck=shuffle([...countries]);$("setup").classList.add("hidden");$("finish").classList.add("hidden");$("game").classList.remove("hidden");showScores();nextRound();
+};
+function nextRound(){
+ if(round>=roundLimit||round>=deck.length){finish();return}
+ current=deck[round++];pointWinner=-1;capitalDone=false;
+ $("progressPill").textContent=`${round} / ${roundLimit}`;$("roundLabel").textContent=`DRAPEAU ${round} SUR ${roundLimit}`;$("flag").textContent=current[0];
+ $("guess1").value="";$("guess2").value="";$("capitalGuess").value="";
+ $("guess2Wrap").classList.toggle("hidden",mode===1);
+ $("guess1Label").textContent=`Proposition de ${players[0]}`;
+ if(mode===2)$("guess2Label").textContent=`Proposition de ${players[1]} (si contestation)`;
+ $("countryResult").classList.add("hidden");$("capitalResult").classList.add("hidden");$("nextBtn").classList.add("hidden");$("capitalCheckBtn").classList.remove("hidden");
+ $("checkBtn").disabled=false;$("passBtn").disabled=false;$("capitalGuess").disabled=false;$("capitalCheckBtn").disabled=false;
+}
+$("checkBtn").onclick=()=>{
+ $("checkBtn").disabled=true;$("passBtn").disabled=true;
+ const g1=$("guess1").value,g2=$("guess2").value;
+ const ok1=matches(g1,current[1]),ok2=mode===2&&matches(g2,current[1]);
+ if(ok1)pointWinner=0;else if(ok2)pointWinner=1;
+ if(pointWinner>=0)scores[pointWinner]++;
+ showScores();$("countryName").textContent=`${current[0]} ${current[1]}`;
+ $("countryFeedback").className="feedback "+(pointWinner>=0?"good":"bad");
+ $("countryFeedback").textContent=pointWinner>=0?`+1 point pour ${players[pointWinner]} !`:"Aucun joueur n'a trouvé le pays. Pas de point.";
+ $("capitalPrompt").textContent=pointWinner>=0?`${players[pointWinner]}, quelle est la capitale de ${current[1]} ?`:"Personne n'a trouvé le pays : découvrez sa capitale.";
+ $("capitalField").classList.toggle("hidden",pointWinner<0);
+ if(pointWinner<0){$("capitalResult").classList.remove("hidden");$("capitalResult").className="feedback";$("capitalResult").textContent=`La capitale est ${current[2]}.`; $("capitalCheckBtn").classList.add("hidden");$("nextBtn").classList.remove("hidden")}
+ $("countryResult").classList.remove("hidden");
+};
+$("passBtn").onclick=()=>{$("guess1").value="";$("guess2").value="";$("checkBtn").click()};
+$("capitalCheckBtn").onclick=()=>{
+ if(pointWinner<0)return;
+ const ok=matches($("capitalGuess").value,current[2]);
+ if(ok){scores[pointWinner]++;$("capitalResult").className="feedback good";$("capitalResult").textContent=`Bravo ${players[pointWinner]} ! +1 point. La capitale est ${current[2]}.`}
+ else{$("capitalResult").className="feedback bad";$("capitalResult").textContent=`Pas de point supplémentaire. La capitale est ${current[2]}.`}
+ showScores();$("capitalResult").classList.remove("hidden");$("capitalCheckBtn").disabled=true;$("nextBtn").classList.remove("hidden");
+};
+$("nextBtn").onclick=nextRound;
+function finish(){
+ $("game").classList.add("hidden");$("finish").classList.remove("hidden");$("progressPill").textContent="Partie terminée";
+ const sorted=players.map((n,i)=>({n,s:scores[i]})).sort((a,b)=>b.s-a.s);
+ $("finalScores").innerHTML=sorted.map((p,i)=>`<div class="score" style="margin:9px 0"><strong>${i===0?"🏆 ":""}${escapeHtml(p.n)} : ${p.s} points</strong></div>`).join("");
+ $("finishMessage").textContent=mode===1?`Tu as terminé ${roundLimit} drapeaux sur ${countries.length}.`:(sorted[0].s===sorted[1].s?"Égalité ! Belle partie à vous deux.":`${sorted[0].n} remporte la partie !`);
+}
+$("againBtn").onclick=()=>{$("finish").classList.add("hidden");$("setup").classList.remove("hidden");$("progressPill").textContent="Prêt à jouer"};
+$("homeBtn").onclick=()=>{$("finish").classList.add("hidden");$("setup").classList.remove("hidden");$("progressPill").textContent="Prêt à jouer"};
+</script>
+</body></html>
